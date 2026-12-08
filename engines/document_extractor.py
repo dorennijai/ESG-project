@@ -1,5 +1,23 @@
 
-import fitz  # PyMuPDF
+import pymupdf
+
+
+def _ocr_page(page):
+    """
+    OCR a scanned PDF page when an optional Tesseract installation is available.
+    """
+    try:
+        import pytesseract
+        from PIL import Image
+        import io
+
+        pixmap = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
+        image = Image.open(io.BytesIO(pixmap.tobytes("png")))
+        return pytesseract.image_to_string(image).strip()
+    except ImportError:
+        return ""
+    except Exception:
+        return ""
 
 
 def extract_pdf(uploaded_file):
@@ -13,12 +31,16 @@ def extract_pdf(uploaded_file):
     try:
         pdf_bytes = uploaded_file.getvalue()
 
-        with fitz.open(stream=pdf_bytes, filetype="pdf") as pdf:
+        with pymupdf.open(stream=pdf_bytes, filetype="pdf") as pdf:
             for page_number, page in enumerate(pdf, start=1):
 
                 text = page.get_text("text").strip()
                 image_count = len(page.get_images())
                 requires_ocr = not text
+
+                if requires_ocr:
+                    text = _ocr_page(page)
+                    requires_ocr = not text
 
                 extracted_pages.append({
                     "filename": uploaded_file.name,

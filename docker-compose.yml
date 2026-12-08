@@ -1,0 +1,17 @@
+services:
+  esg-platform:
+    build: .
+    ports:
+      - "18501:8501"
+    environment:
+      ESG_DATABASE_PATH: /data/esg_evidence.db
+      ESG_EMISSION_FACTORS_JSON: ${ESG_EMISSION_FACTORS_JSON:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - esg-data:/data
+      - ./reports:/app/reports
+      - ./backups:/app/backups
+    restart: unless-stopped
+
+volumes:
+  esg-data:

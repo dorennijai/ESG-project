@@ -40,6 +40,41 @@ EMISSION_FACTORS = [
 ]
 
 
+def load_configured_emission_factors():
+    """Load organization-provided factors without treating demos as official."""
+    import json
+    import os
+
+    path = os.getenv("ESG_EMISSION_FACTORS_JSON")
+    if not path:
+        return []
+
+    with open(path, encoding="utf-8") as handle:
+        factors = json.load(handle)
+
+    if not isinstance(factors, list):
+        raise ValueError("ESG_EMISSION_FACTORS_JSON must contain a JSON list.")
+
+    validated = []
+    for factor in factors:
+        required = {
+            "activity", "factor", "activity_unit", "factor_unit",
+            "factor_basis", "country", "year", "source", "version"
+        }
+        if not isinstance(factor, dict) or not required.issubset(factor):
+            raise ValueError(
+                "Emission factor entries must include activity, factor, "
+                "units, country, year, source and version."
+            )
+        if float(factor["factor"]) < 0:
+            raise ValueError("Emission factors cannot be negative.")
+        if factor["factor_basis"] not in ("CO2", "CO2e"):
+            raise ValueError("Emission factor basis must be CO2 or CO2e.")
+        validated.append(dict(factor))
+
+    return validated
+
+
 
 
 def get_emission_factor(
@@ -57,7 +92,9 @@ def get_emission_factor(
 
     matching_records = []
 
-    for record in EMISSION_FACTORS:
+    records = load_configured_emission_factors() or EMISSION_FACTORS
+
+    for record in records:
         if (
             record["activity"].lower() == activity.lower()
             and record["country"].lower() == country.lower()

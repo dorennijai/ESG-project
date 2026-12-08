@@ -1,6 +1,7 @@
 
 import sqlite3
 import hashlib
+import os
 
 from engines.database import get_database_path
 
@@ -83,12 +84,21 @@ def save_evidence(records, company, reporting_year):
     return saved_count
 
 
-def get_all_evidence():
+def get_all_evidence(company=None, reporting_year=None):
     """Retrieve all stored evidence records."""
 
     connection = sqlite3.connect(get_database_path())
 
-    cursor = connection.execute("""
+    conditions = []
+    parameters = []
+    if company:
+        conditions.append("company = ?")
+        parameters.append(company)
+    if reporting_year:
+        conditions.append("reporting_year = ?")
+        parameters.append(str(reporting_year))
+
+    query = """
         SELECT
             company,
             reporting_year,
@@ -101,8 +111,12 @@ def get_all_evidence():
             evidence,
             status
         FROM evidence
-        ORDER BY filename, indicator
-    """)
+    """
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+    query += " ORDER BY filename, indicator"
+
+    cursor = connection.execute(query, parameters)
 
     columns = [
         "company",

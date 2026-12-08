@@ -9,7 +9,8 @@ def run_calculations(
     reporting_year,
     company,
     verified_ai_metrics=None,
-    country="India"
+    country="India",
+    save_results=True
 ):
     preparation = prepare_ghg_activities(
         structured_metrics,
@@ -42,7 +43,7 @@ def run_calculations(
 
     assessment = run_ghg_assessment(
         preparation["activity_records"],
-        company=company
+        company=company if save_results else None
     )
 
     return {

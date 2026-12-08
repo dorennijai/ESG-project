@@ -1,0 +1,34 @@
+[
+  {
+    "id": "brsr-p6-i1",
+    "framework": "SEBI BRSR",
+    "reference": "Essential Indicator 1",
+    "text": "Provide energy consumption and fuel usage disclosures.",
+    "indicators": ["Electricity Consumption", "Diesel Consumption", "LPG Consumption"],
+    "keywords": ["energy", "electricity", "fuel", "diesel", "lpg"]
+  },
+  {
+    "id": "brsr-p6-i3",
+    "framework": "SEBI BRSR",
+    "reference": "Essential Indicator 3",
+    "text": "Provide water withdrawal by source and reporting period.",
+    "indicators": ["Water Withdrawal"],
+    "keywords": ["water", "withdrawal", "source", "kilolitres"]
+  },
+  {
+    "id": "brsr-p6-i7",
+    "framework": "SEBI BRSR",
+    "reference": "Essential Indicator 7",
+    "text": "Provide Scope 1 and Scope 2 greenhouse gas emissions.",
+    "indicators": ["Scope 1 Emissions", "Scope 2 Location-Based Emissions"],
+    "keywords": ["scope", "ghg", "emissions", "co2e"]
+  },
+  {
+    "id": "brsr-p6-i9",
+    "framework": "SEBI BRSR",
+    "reference": "Essential Indicator 9",
+    "text": "Provide waste generated and waste recovered or recycled.",
+    "indicators": ["Waste Generated", "Waste Recycled"],
+    "keywords": ["waste", "generated", "recycled", "tonnes"]
+  }
+]

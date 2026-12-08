@@ -1,0 +1,13 @@
+[
+  {
+    "activity": "Electricity Consumption",
+    "factor": 0.0,
+    "activity_unit": "kWh",
+    "factor_unit": "kgCO2e per kWh",
+    "factor_basis": "CO2e",
+    "country": "India",
+    "year": "2026",
+    "source": "Replace with organization-reviewed authoritative source",
+    "version": "DRAFT-DO-NOT-USE"
+  }
+]

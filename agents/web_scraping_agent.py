@@ -1,6 +1,7 @@
 import requests
 import pymupdf
 import ipaddress
+import socket
 
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse, urljoin
@@ -38,7 +39,20 @@ def validate_url(url):
     try:
         ip = ipaddress.ip_address(hostname)
     except ValueError:
-        ip = None
+        try:
+            addresses = {
+                socket.getaddrinfo(hostname, None)[item][4][0]
+                for item in range(len(socket.getaddrinfo(hostname, None)))
+            }
+        except socket.gaierror as error:
+            raise ValueError(f"Could not resolve hostname: {error}")
+        for address in addresses:
+            resolved_ip = ipaddress.ip_address(address)
+            if not resolved_ip.is_global:
+                raise ValueError(
+                    "Host resolves to a private or non-public IP address."
+                )
+        ip = ipaddress.ip_address(next(iter(addresses)))
 
     if ip is not None and not ip.is_global:
         raise ValueError("Private or non-public IP addresses are not allowed.")

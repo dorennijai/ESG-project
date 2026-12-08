@@ -162,7 +162,8 @@ def create_esg_execution_plan(
         "persist_results",
         "Orchestrator Agent",
         "Save accepted evidence, execution history and the report file",
-        ["report_generation"]
+        ["report_generation"],
+        required=False
     )
 
     return {

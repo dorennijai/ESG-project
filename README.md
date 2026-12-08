@@ -13,6 +13,55 @@ streamlit run app.py
 
 Copy `.env.example` to `.env` and set `GEMINI_API_KEY` only if Gemini extraction is required. The deterministic workflow remains available without an API key.
 
+To use organization-reviewed factors, set `ESG_EMISSION_FACTORS_JSON` to a JSON file
+path. Every factor entry must include `activity`, `factor`, `activity_unit`,
+`factor_unit`, `factor_basis`, `country`, `year`, `source`, and `version`.
+The bundled factors are demonstrations only and must not be used for official
+corporate reporting.
+
+Scanned PDFs use optional OCR. Install the Tesseract system executable and
+ensure `tesseract` is on `PATH`; the Python OCR package is included in
+`requirements.txt`. If Tesseract is unavailable, scanned pages are retained
+with an explicit OCR-required note rather than silently producing text.
+
+## Database backup
+
+Create a consistent SQLite backup with:
+
+```bash
+python - <<'PY'
+from engines.database_backup import backup_database
+print(backup_database())
+PY
+```
+
+## Optional authentication
+
+To enable Streamlit OIDC authentication, configure a valid `[auth]` section in
+deployment secrets (never commit `.streamlit/secrets.toml`). The application
+will require sign-in only when that configuration is present. Without `[auth]`,
+the app remains usable for local development.
+
+## Docker deployment and GitHub Actions validation
+
+The GitHub Actions workflow runs the test suite, builds the Docker image, starts
+the container on the runner, and checks Streamlit's health endpoint after each
+push or pull request. The runner is temporary: this verifies the image but does
+not keep the application online or create a public deployment.
+
+For local use, Docker Compose is optional:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:18501`. Configure `GEMINI_API_KEY`,
+`ESG_EMISSION_FACTORS_JSON`, and OIDC deployment secrets outside source control.
+The Docker volume persists the SQLite database under `/data`.
+
+To keep the app publicly available after CI finishes, deploy the image to a
+hosting service or cloud VM and configure its secrets and persistent storage.
+
 ## Features
 
 - Multiple PDF, XLSX and DOCX uploads.
@@ -28,3 +77,56 @@ Copy `.env.example` to `.env` and set `GEMINI_API_KEY` only if Gemini extraction
 ## Limitations
 
 This prototype does not independently certify regulatory compliance. Extraction is partially rule-based and requires human review. AI extraction is optional. Demonstration factors must not be represented as official government factors. Scanned PDF OCR, complete BRSR coverage and complete Scope 3 coverage are not guaranteed.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[PDF / Excel / Word] --> D[Document Extraction]
+    D --> I[ESG Metric Identification]
+    I --> Q[Questionnaire Mapping]
+    D --> R[Hybrid RAG]
+    Q --> V[Evidence Verification]
+    R --> V
+    V --> C[Calculation Guardrails]
+    C --> A[Compliance Engine]
+    A --> P[PDF and CSV Reports]
+    O[Orchestrator] --> D
+    O --> C
+    O --> P
+```
+
+## Accuracy Benchmarks
+
+Run the fictional demo benchmark:
+
+```bash
+.venv/bin/python - <<'PY'
+from engines.accuracy_benchmarks import load_and_evaluate_benchmark
+print(load_and_evaluate_benchmark("benchmarks/demo_ground_truth.json"))
+PY
+```
+
+The demo ground-truth file proves the benchmark path only; it must not be
+reported as real platform accuracy. Run authorized real or public-source
+documents through a ground-truth set before publishing extraction or auto-fill
+scores.
+
+## Database Schema
+
+SQLite stores evidence, GHG calculations, workflow runs, agent executions,
+compliance results, generated reports, workflow checkpoints and human approvals.
+Use `ESG_DATABASE_PATH` to select a database for tests or deployment.
+
+## Submission and External Evidence
+
+The repository includes a Docker deployment, CI workflow, OCR support,
+questionnaire catalog upload, dynamic agent registry, ground-truth benchmark
+runner and approval audit trail. The following remain external deliverables:
+
+- a recorded demo video,
+- a public GitHub remote,
+- a publicly reachable cloud deployment,
+- authoritative factor and framework review,
+- real-document ground-truth accuracy scores,
+- independent security/legal/compliance review.

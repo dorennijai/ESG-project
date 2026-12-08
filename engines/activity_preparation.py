@@ -12,7 +12,9 @@ from engines.unit_converter import convert_activity_unit
 SCOPE_BY_INDICATOR = {
     "Electricity Consumption": "Scope 2",
     "Diesel Consumption": "Scope 1",
-    "LPG Consumption": "Scope 1"
+    "LPG Consumption": "Scope 1",
+    "Scope 3 Category 6 Business Travel": "Scope 3",
+    "Scope 3 Category 1 Purchased Goods": "Scope 3"
 }
 
 REPORTED_EMISSION_INDICATORS = {
@@ -25,7 +27,9 @@ REPORTED_EMISSION_INDICATORS = {
 BASE_UNITS = {
     "Electricity Consumption": "kWh",
     "Diesel Consumption": "litres",
-    "LPG Consumption": "kg"
+    "LPG Consumption": "kg",
+    "Scope 3 Category 6 Business Travel": "km",
+    "Scope 3 Category 1 Purchased Goods": "currency"
 }
 
 

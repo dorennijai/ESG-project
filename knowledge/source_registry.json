@@ -1,0 +1,37 @@
+[
+  {
+    "framework": "SEBI BRSR",
+    "title": "Business responsibility and sustainability reporting by listed entities",
+    "url": "https://www.sebi.gov.in/legal/circulars/may-2021/business-responsibility-and-sustainability-reporting-by-listed-entities_50096.html",
+    "accessed_for": "Review mapping context",
+    "status": "Official source - legal review required"
+  },
+  {
+    "framework": "IFRS S2",
+    "title": "IFRS S2 Climate-related Disclosures",
+    "url": "https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s2-climate-related-disclosures/",
+    "accessed_for": "Crosswalk context",
+    "status": "Official source - standards text still requires detailed mapping"
+  },
+  {
+    "framework": "GHG Protocol",
+    "title": "Corporate Accounting and Reporting Standard",
+    "url": "https://ghgprotocol.org/corporate-standard",
+    "accessed_for": "GHG methodology and boundary context",
+    "status": "Official source - factor values are not included"
+  },
+  {
+    "framework": "ESRS",
+    "title": "Commission Delegated Regulation 2023/2772",
+    "url": "https://eur-lex.europa.eu/eli/reg_del/2023/2772/oj",
+    "accessed_for": "ESRS disclosure context",
+    "status": "Official source - detailed mapping review required"
+  },
+  {
+    "framework": "GRI",
+    "title": "GRI Sustainability Reporting Standards",
+    "url": "https://www.globalreporting.org/standards/",
+    "accessed_for": "Crosswalk context",
+    "status": "Official source - detailed mapping review required"
+  }
+]

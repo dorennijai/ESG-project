@@ -6,6 +6,7 @@ from engines.llm_client import generate_response
 
 
 def build_extraction_prompt(document_text):
+    bounded_text = str(document_text or "")[:4000]
     return f"""
 You are an ESG document intelligence agent.
 
@@ -43,7 +44,7 @@ Required structure:
 }}
 
 DOCUMENT TEXT:
-{document_text}
+{bounded_text}
 """
 
 
@@ -64,7 +65,12 @@ def extract_document_metrics(pages):
     results = []
     errors = []
 
-    for page in pages:
+    selected_pages = [
+        page for page in (pages or [])
+        if str(page.get("text") or "").strip()
+    ][:8]
+
+    for page in selected_pages:
         document_text = page.get("text", "")
 
         if not document_text.strip():

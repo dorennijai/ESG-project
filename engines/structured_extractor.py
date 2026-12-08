@@ -41,6 +41,10 @@ METRIC_RULES = [
         "indicator": "Waste Recycled",
         "pattern": r"waste recycled or reused\s*([\d,]+(?:\.\d+)?)\s*(tonnes?)\b",
     },
+    {
+        "indicator": "Waste Recycled",
+        "pattern": r"(?:recycled|reused)\s+waste\s*(?:was|of)?\s*([\d,]+(?:\.\d+)?)\s*(tonnes?|kg)\b",
+    },
 
     # Greenhouse gas emissions
     {
@@ -52,6 +56,30 @@ METRIC_RULES = [
         "indicator": "Scope 2 Location-Based Emissions",
         "pattern": r"scope 2 location-based emissions of\s*([\d,]+(?:\.\d+)?)\s*tco2e\b",
         "fixed_unit": "tCO2e",
+    },
+    {
+        "indicator": "Scope 1 Emissions",
+        "pattern": r"scope\s*(?:1|one)\s+(?:emissions?|ghg emissions?)\s*(?:was|were|of|:)?\s*([\d,]+(?:\.\d+)?)\s*(?:tonnes?|t)?\s*(?:of\s*)?(?:co2e|tco2e)\b",
+        "fixed_unit": "tCO2e",
+    },
+    {
+        "indicator": "Scope 2 Location-Based Emissions",
+        "pattern": r"scope\s*(?:2|two)\s+(?:location[- ]based\s+)?(?:emissions?|ghg emissions?)\s*(?:was|were|of|:)?\s*([\d,]+(?:\.\d+)?)\s*(?:tonnes?|t)?\s*(?:of\s*)?(?:co2e|tco2e)\b",
+        "fixed_unit": "tCO2e",
+    },
+    {
+        "indicator": "Scope 3 Emissions",
+        "pattern": r"scope\s*(?:3|three)\s+(?:emissions?|ghg emissions?)\s*(?:was|were|of|:)?\s*([\d,]+(?:\.\d+)?)\s*(?:tonnes?|t)?\s*(?:of\s*)?(?:co2e|tco2e)\b",
+        "fixed_unit": "tCO2e",
+    },
+    {
+        "indicator": "Scope 3 Category 1 Purchased Goods",
+        "pattern": r"(?:scope 3|scope three)?\s*(?:category 1|purchased goods and services)\s*(?:spend|activity|expenditure)?\s*(?:was|of|:)?\s*([\d,]+(?:\.\d+)?)\s*(?:inr|usd|eur|gbp|currency units)\b",
+        "fixed_unit": "currency",
+    },
+    {
+        "indicator": "Scope 3 Category 6 Business Travel",
+        "pattern": r"(?:scope 3|scope three)?\s*(?:category 6|business travel)\s*(?:distance|travel)?\s*(?:was|of|:)?\s*([\d,]+(?:\.\d+)?)\s*(km|passenger-km|passenger km)\b",
     },
 
     # Social metrics
@@ -90,14 +118,16 @@ METRIC_RULES = [
 
 def extract_reporting_period(text):
 
-    period_match = re.search(
-        r"FY\s+\d{4}\s*[–-]\s*\d{2,4}",
-        text,
-        re.IGNORECASE
+    period_patterns = (
+        r"(?:FY|financial year)\s+\d{4}\s*[–—-]\s*\d{2,4}",
+        r"(?:FY|financial year)\s+\d{4}[/-]\d{2}",
+        r"\b(?:01|1)[/\-.](?:04|4)[/\-.]\d{4}\s*(?:to|[-])\s*(?:31|1)[/\-.](?:03|3)[/\-.]\d{4}\b",
+        r"\b(?:reporting year|year ended)\s*:?\s*\d{4}\b",
     )
-
-    if period_match:
-        return period_match.group(0)
+    for pattern in period_patterns:
+        period_match = re.search(pattern, text, re.IGNORECASE)
+        if period_match:
+            return period_match.group(0)
 
     return "Not identified"
 

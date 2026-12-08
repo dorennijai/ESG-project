@@ -25,7 +25,10 @@ from agents.report_generation_agent import generate_report
 from agents.research_agent import research_esg_topic
 from agents.web_scraping_agent import scrape_webpage
 from agents.web_search_agent import search_web
-from engines.audit_store import persist_workflow
+from engines.audit_store import (
+    persist_workflow,
+    save_workflow_checkpoint,
+)
 from engines.compliance_checker import normalize_period
 from engines.llm_client import get_llm_status
 
@@ -101,6 +104,15 @@ class Orchestrator:
             record = self._execute(planned)
             executed.append(record)
             self.task_results[planned["task_id"]] = record["status"]
+            if context.get("save_results", True):
+                save_workflow_checkpoint(
+                    workflow_id,
+                    context.get("company"),
+                    context.get("reporting_year"),
+                    planned["task_id"],
+                    record["status"],
+                    record,
+                )
 
         ended = _now()
         required_failed = any(
@@ -314,6 +326,13 @@ class Orchestrator:
             "output_summary": {
                 "metrics": extracted["total_metrics"],
                 "errors": extracted["total_errors"],
+                "pages_processed": min(
+                    len([
+                        page for page in self._outputs().get("pages") or []
+                        if str(page.get("text") or "").strip()
+                    ]),
+                    8,
+                ),
                 "note": (
                     "AI values remain unverified until source evidence matches."
                 )
@@ -426,7 +445,8 @@ class Orchestrator:
         matched = match_questionnaire(
             self._outputs().get("structured_metrics") or [],
             self._outputs().get("passages") or [],
-            self.context.get("reporting_year")
+            self.context.get("reporting_year"),
+            catalog=self.context.get("questionnaire_catalog"),
         )
         self._outputs()["questionnaire"] = matched
         return {
@@ -478,7 +498,14 @@ class Orchestrator:
         errors = []
         for url in self.context.get("urls") or []:
             try:
-                scraped.append(scrape_webpage(url))
+                result = scrape_webpage(url)
+                if result.get("status") == "Success":
+                    scraped.append(result)
+                else:
+                    errors.append({
+                        "url": url,
+                        "error": result.get("message") or result.get("status")
+                    })
             except Exception as error:
                 errors.append({"url": url, "error": str(error)})
         self._outputs()["scraped_pages"] = scraped
@@ -505,7 +532,8 @@ class Orchestrator:
             self.context.get("reporting_year"),
             self.context.get("company"),
             verified_ai_metrics=verified_ai,
-            country=self.context.get("country", "India")
+            country=self.context.get("country", "India"),
+            save_results=self.context.get("save_results", True)
         )
         self._outputs()["ghg"] = calculated
         assessment = calculated["assessment"]
@@ -562,8 +590,38 @@ class Orchestrator:
 
     def _persist(self):
         reporting_year = self.context.get("reporting_year")
+        verification_results = (
+            self._outputs().get("verification") or {}
+        ).get("results") or []
+
+        verification_by_source = {}
+        for metric, check in zip(
+            self._outputs().get("structured_metrics") or [],
+            verification_results,
+        ):
+            key = (
+                str(metric.get("filename")),
+                str(metric.get("page")),
+                str(metric.get("indicator")),
+            )
+            verification_by_source[key] = check
+
         accepted = [
-            metric for metric in self._outputs().get("structured_metrics") or []
+            {
+                **metric,
+                "status": (
+                    verification_by_source.get(
+                        (
+                            str(metric.get("filename")),
+                            str(metric.get("page")),
+                            str(metric.get("indicator")),
+                        ),
+                        {},
+                    ).get("verification_status")
+                    or "Pending Human Review"
+                ),
+            }
+            for metric in self._outputs().get("structured_metrics") or []
             if _period_accepted(metric, reporting_year)
         ]
         verified_ai = [
@@ -644,7 +702,8 @@ def run_esg_workflow(
     include_questionnaire=True,
     save_results=True,
     country="India",
-    report_directory="reports"
+    report_directory="reports",
+    questionnaire_catalog=None,
 ):
     """
     Run the planned ESG workflow and optionally persist the result.
@@ -667,7 +726,8 @@ def run_esg_workflow(
         "include_calculations": include_calculations,
         "include_questionnaire": include_questionnaire,
         "save_results": save_results,
-        "country": country
+        "country": country,
+        "questionnaire_catalog": questionnaire_catalog,
     })
     result = orchestrator.run()
 

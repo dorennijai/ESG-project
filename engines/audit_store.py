@@ -91,6 +91,32 @@ def initialize_audit_database():
                 summary TEXT
             )
         """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS evidence_approvals (
+                id TEXT PRIMARY KEY,
+                workflow_id TEXT,
+                company TEXT,
+                reporting_year TEXT,
+                question_id TEXT,
+                indicator TEXT,
+                decision TEXT,
+                reviewer TEXT,
+                comment TEXT,
+                created_at TEXT
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS workflow_checkpoints (
+                id TEXT PRIMARY KEY,
+                workflow_id TEXT,
+                company TEXT,
+                reporting_year TEXT,
+                checkpoint_task TEXT,
+                status TEXT,
+                payload TEXT,
+                created_at TEXT
+            )
+        """)
 
 
 def _identifier(*parts):
@@ -334,3 +360,108 @@ def get_generated_reports(company=None, reporting_year=None):
         parameters.append(str(reporting_year))
     sql += " ORDER BY created_at DESC"
     return fetch_rows(sql, parameters)
+
+
+def save_evidence_approval(
+    company,
+    reporting_year,
+    question_id,
+    indicator,
+    decision,
+    reviewer="Human reviewer",
+    comment="",
+    workflow_id=None,
+):
+    initialize_audit_database()
+    created_at = datetime.now(timezone.utc).isoformat()
+    approval_id = _identifier(
+        workflow_id or company,
+        company,
+        reporting_year,
+        question_id,
+        indicator,
+        created_at,
+    )
+    with _connect() as connection:
+        connection.execute("""
+            INSERT INTO evidence_approvals (
+                id, workflow_id, company, reporting_year, question_id,
+                indicator, decision, reviewer, comment, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            approval_id,
+            workflow_id,
+            company,
+            str(reporting_year),
+            question_id,
+            indicator,
+            decision,
+            reviewer,
+            comment,
+            created_at,
+        ))
+    return approval_id
+
+
+def get_evidence_approvals(company=None, reporting_year=None):
+    sql = "SELECT * FROM evidence_approvals WHERE 1=1"
+    parameters = []
+    if company:
+        sql += " AND company = ?"
+        parameters.append(company)
+    if reporting_year:
+        sql += " AND reporting_year = ?"
+        parameters.append(str(reporting_year))
+    sql += " ORDER BY created_at DESC"
+    return fetch_rows(sql, parameters)
+
+
+def get_workflow_checkpoints(workflow_id=None, company=None, reporting_year=None):
+    sql = "SELECT * FROM workflow_checkpoints WHERE 1=1"
+    parameters = []
+    if workflow_id:
+        sql += " AND workflow_id = ?"
+        parameters.append(workflow_id)
+    if company:
+        sql += " AND company = ?"
+        parameters.append(company)
+    if reporting_year:
+        sql += " AND reporting_year = ?"
+        parameters.append(str(reporting_year))
+    sql += " ORDER BY created_at"
+    return fetch_rows(sql, parameters)
+
+
+def save_workflow_checkpoint(
+    workflow_id,
+    company,
+    reporting_year,
+    checkpoint_task,
+    status,
+    payload=None,
+):
+    initialize_audit_database()
+    created_at = datetime.now(timezone.utc).isoformat()
+    checkpoint_id = _identifier(
+        workflow_id,
+        checkpoint_task,
+        status,
+        created_at,
+    )
+    with _connect() as connection:
+        connection.execute("""
+            INSERT INTO workflow_checkpoints (
+                id, workflow_id, company, reporting_year,
+                checkpoint_task, status, payload, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            checkpoint_id,
+            workflow_id,
+            company,
+            str(reporting_year),
+            checkpoint_task,
+            status,
+            _summary(payload or {}),
+            created_at,
+        ))
+    return checkpoint_id

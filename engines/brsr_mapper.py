@@ -50,6 +50,12 @@ BRSR_MAPPINGS = {
         "disclosure": "Total Scope 2 GHG emissions",
         "note": "Verify location/market-based method and reporting boundary."
     },
+    "Scope 2 Location-Based Emissions": {
+        "section": "Principle 6",
+        "question": "Essential Indicator 7",
+        "disclosure": "Location-based Scope 2 GHG emissions",
+        "note": "Verify the location-based grid factor, boundary and reporting period."
+    },
     "Scope 3 Emissions": {
         "section": "Principle 6",
         "question": "Leadership Indicator 2",

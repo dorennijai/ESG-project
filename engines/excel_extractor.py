@@ -16,7 +16,7 @@ def extract_excel(uploaded_file):
 
         workbook = load_workbook(
             excel_bytes,
-            data_only=True,
+            data_only=False,
             read_only=True
         )
 
@@ -30,12 +30,12 @@ def extract_excel(uploaded_file):
             ):
 
                 values = [
-                    str(value).strip()
+                    str(value).strip() if value is not None
+                    else ""
                     for value in row
-                    if value is not None
                 ]
 
-                if values:
+                if any(values):
                     row_text = " | ".join(values)
 
                     extracted_rows.append(

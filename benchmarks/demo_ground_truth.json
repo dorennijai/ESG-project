@@ -1,0 +1,54 @@
+{
+  "predicted_metrics": [
+    {
+      "indicator": "Electricity Consumption",
+      "value": "125",
+      "unit": "kWh",
+      "reporting_period": "FY 2025-26"
+    },
+    {
+      "indicator": "Water Withdrawal",
+      "value": "40",
+      "unit": "kilolitres",
+      "reporting_period": "FY 2025-26"
+    }
+  ],
+  "ground_truth_metrics": [
+    {
+      "indicator": "Electricity Consumption",
+      "value": "125",
+      "unit": "kWh",
+      "reporting_period": "FY 2025-26"
+    },
+    {
+      "indicator": "Water Withdrawal",
+      "value": "40",
+      "unit": "kilolitres",
+      "reporting_period": "FY 2025-26"
+    }
+  ],
+  "predicted_answers": [
+    {
+      "question_id": "brsr-p6-i1",
+      "value": "125",
+      "filename": "fictional.pdf",
+      "page": 1
+    },
+    {
+      "question_id": "brsr-p6-i3",
+      "value": "40",
+      "filename": "fictional.pdf",
+      "page": 1
+    }
+  ],
+  "ground_truth_answers": [
+    {
+      "question_id": "brsr-p6-i1",
+      "value": "125"
+    },
+    {
+      "question_id": "brsr-p6-i3",
+      "value": "40"
+    }
+  ]
+}

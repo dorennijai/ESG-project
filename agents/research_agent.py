@@ -42,13 +42,27 @@ Research instructions:
 8. Summarize findings clearly and concisely.
 """
 
-    interaction = client.interactions.create(
-        model=MODEL,
-        input=prompt,
-        tools=[
-            {"type": "google_search"}
-        ]
-    )
+    try:
+        interaction = client.interactions.create(
+            model=MODEL,
+            input=prompt,
+            tools=[
+                {"type": "google_search"}
+            ]
+        )
+    except Exception as error:
+        return {
+            "question": research_question,
+            "answer": (
+                "External research is unavailable. "
+                f"The provider returned: {error}"
+            ),
+            "sources": [],
+            "source_count": 0,
+            "research_timestamp": datetime.now(timezone.utc).isoformat(),
+            "research_status": "Provider unavailable",
+            "provider_error": str(error)
+        }
 
     answer = interaction.output_text
 
