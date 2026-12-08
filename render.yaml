@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: esg-sustainability-intelligence
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: ESG_REQUIRE_AUTH
+        value: "true"
+      - key: ESG_DATABASE_PATH
+        value: /tmp/esg_evidence.db

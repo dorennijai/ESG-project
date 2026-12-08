@@ -15,12 +15,13 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 COPY . .
 
-RUN mkdir -p /app/reports /app/backups
+RUN mkdir -p /app/reports /app/backups \
+    && chmod +x /app/docker-entrypoint.sh
 
 EXPOSE 8501
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3).read().decode())" \
+    CMD python -c "import os, urllib.request; port = os.getenv('PORT', '8501'); print(urllib.request.urlopen(f'http://127.0.0.1:{port}/_stcore/health', timeout=3).read().decode())" \
     | grep -q ok
 
-CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]

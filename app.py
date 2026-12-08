@@ -18,10 +18,15 @@ try:
 except Exception:
     auth_configured = False
 
+auth_required = os.getenv("ESG_REQUIRE_AUTH", "").strip().lower() in {"1", "true", "yes"}
+if auth_required and not auth_configured:
+    st.error("Sign-in configuration is required before this app can be used.", title="Sign-in unavailable")
+    st.stop()
+
 if auth_configured and not st.user.is_logged_in:
     st.title("ESG Sustainability Intelligence")
     st.info("Authentication is required to access ESG documents.", title="Sign in required")
-    st.login("default")
+    st.login()
     st.stop()
 
 initialize_database()

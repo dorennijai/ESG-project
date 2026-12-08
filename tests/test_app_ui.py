@@ -12,6 +12,16 @@ def test_app_initial_load():
     assert app.header[0].value == "Overview"
 
 
+def test_required_auth_fails_closed_without_secrets(monkeypatch):
+    monkeypatch.setenv("ESG_REQUIRE_AUTH", "true")
+    app = AppTest.from_file(APP_PATH).run(timeout=10)
+    assert not app.exception
+    assert any(
+        element.value == "Sign-in configuration is required before this app can be used."
+        for element in app.error
+    )
+
+
 def test_workflow_button_is_disabled_without_upload():
     app = AppTest.from_file(APP_PATH).run(timeout=10)
     app.switch_page("app_pages/document_intelligence.py").run(timeout=10)
