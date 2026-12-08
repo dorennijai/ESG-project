@@ -65,29 +65,18 @@ hosting service or cloud VM and configure its secrets and persistent storage.
 ### Free Render demo deployment
 
 The root `render.yaml` defines a free Docker web service in Singapore. Create a
-Blueprint in Render and connect this GitHub repository. The service requires
-Google OIDC authentication and fails closed until its secret file is configured.
+Blueprint in Render and connect this GitHub repository. The demo currently runs
+without login so it does not require Google OAuth credentials. Anyone with the
+public URL can access it; use fictional/demo data only and never upload
+confidential company documents.
+
 The free plan has an ephemeral filesystem: SQLite data can be lost when Render
 restarts or replaces the service, and free services may spin down when idle.
-
-After Render creates the service and assigns its `onrender.com` URL:
-
-1. In Google Cloud, create an OAuth client and add
-   `https://YOUR-SERVICE.onrender.com/oauth2callback` as an authorized redirect URI.
-2. In Render, add a secret file named `streamlit.toml` with:
-
-   ```toml
-   [auth]
-   redirect_uri = "https://YOUR-SERVICE.onrender.com/oauth2callback"
-   cookie_secret = "a-long-random-secret"
-   client_id = "your-google-client-id"
-   client_secret = "your-google-client-secret"
-   server_metadata_url = "https://accounts.google.com/.well-known/openid-configuration"
-   ```
-
-   Render makes this file available at `/etc/secrets/streamlit.toml`; the Docker
-   entrypoint copies it into Streamlit's secrets directory at startup. Never
-   commit real OAuth credentials.
+To require Google sign-in instead, set `ESG_REQUIRE_AUTH` to `true` and add a
+Render secret file named `streamlit.toml` with the OIDC settings described in
+the Optional authentication section. Render makes the file available at
+`/etc/secrets/streamlit.toml`; the Docker entrypoint copies it into Streamlit's
+secrets directory at startup. Never commit real OAuth credentials.
 
 ## Features
 

@@ -8,6 +8,6 @@ services:
     healthCheckPath: /_stcore/health
     envVars:
       - key: ESG_REQUIRE_AUTH
-        value: "true"
+        value: "false"
       - key: ESG_DATABASE_PATH
         value: /tmp/esg_evidence.db
